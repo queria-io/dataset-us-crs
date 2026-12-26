@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: crs_source
+    database: us_crs
+    schema: _source
+    tables:
+      - name: report_files

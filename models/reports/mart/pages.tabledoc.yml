@@ -1,0 +1,60 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: レポートの本文
+  en: Report text
+description:
+  ja: |-
+    CRS のレポートの最新のバージョンの本文です。1 行が 1 つのレポートの 1 ページです。
+
+    - text は、PDF に入っている文字を NFKC で正規化した値です。文字の入っていないページは、国立国会図書館の NDLOCR-Lite（CC BY 4.0）で画像から読んだ文字です。どちらかは transcription で分かります
+    - 文字認識には読み誤りがあります。表の中の文字は、読む順になっていないことがあります
+    - PDF の無いレポートは、HTML の本文の全体が page = 1 の 1 行に入っています
+  en: |-
+    The text of the latest version of CRS reports. Each row is one page of one report.
+
+    - `text` is the text embedded in the PDF, normalized with NFKC. Pages without text are read from the page image with NDLOCR-Lite by the National Diet Library (CC BY 4.0). `transcription` tells which.
+    - OCR text contains errors. Text in tables may not be in reading order.
+    - For reports without a PDF, the whole HTML text is in one row with `page` = 1.
+primary_key: [report_number, page]
+sources: [everycrsreport]
+columns:
+  - name: report_number
+    title:
+      ja: レポート番号
+      en: Report number
+    description:
+      ja: CRS が付けた番号。配布元が番号を確認できなかったレポートは ZZZ で始まる
+      en: "The number assigned by CRS. Reports whose number could not be confirmed by the distributor start with ZZZ"
+  - name: page
+    title:
+      ja: ページ
+      en: Page
+    description:
+      ja: PDF の 1 始まりのページ番号
+      en: "Page number in the PDF, starting at 1"
+  - name: page_label
+    title:
+      ja: ページラベル
+      en: Page label
+    description:
+      ja: PDF に付いている印刷上のページ番号
+      en: "The printed page number stored in the PDF"
+  - name: text
+    title:
+      ja: 本文
+      en: Text
+  - name: transcription
+    title:
+      ja: 本文の取り方
+      en: Transcription method
+    description:
+      ja: pdf（PDF に入っている文字）・ocr（文字認識）・html（HTML の本文）
+      en: "`pdf` (text in the PDF), `ocr` (read from the image), or `html` (text of the HTML)"
+    dimension: categorical
+  - name: page_url
+    title:
+      ja: ページの URL
+      en: Page URL
+    description:
+      ja: PDF の該当ページを開く URL
+      en: "The URL that opens the page in the PDF"

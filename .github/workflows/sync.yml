@@ -1,0 +1,30 @@
+name: Sync
+
+on:
+  push:
+    branches: [main]
+  # レポートは平日にほぼ毎日出る。毎日 17 時 23 分 (JST) に、新しいレポートと改訂を取る
+  schedule:
+    - cron: "23 8 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # Queria への書き込みは GitHub Actions の OIDC で 1 時間のトークンを取って行う
+    permissions:
+      contents: read
+      id-token: write
+    uses: queria-io/dataset-shared/.github/workflows/sync.yml@main
+    with:
+      dataset_name: us_crs
+      create_dataset: public
+      # レポートは 1 回に 180 分まで取得し、残りは次の回に続ける
+      timeout_minutes: 350
+      # 1 回に取得する PDF が 5GB ほどになる
+      free_disk: true
+    secrets:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
