@@ -8,7 +8,7 @@ select
     topics,
     list_min(list_transform(versions, lambda v: cast(v.published_date as date))) as first_published_date,
     list_max(list_transform(versions, lambda v: cast(v.published_date as date))) as latest_published_date,
-    len(versions) as version_count,
+    len(list_distinct(list_transform(versions, lambda v: v.version_id))) as version_count,
     is_active,
     page_url,
     source,
