@@ -1,0 +1,56 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: レポートの改訂の履歴
+  en: Revision history of reports
+description:
+  ja: |-
+    CRS のレポートの改訂の履歴です。1 行が 1 つのレポートの 1 つのバージョンです。
+
+    - 配布元が持つバージョンだけが入っています。本文と PDF は、最新のバージョンだけを reports.pages と reports.documents に収録しています
+  en: |-
+    The revision history of CRS reports. Each row is one version of one report.
+
+    - Only the versions the distributor has are included. The text and the PDF are kept only for the latest version, in `reports.pages` and `reports.documents`.
+primary_key: [report_number, version_id]
+sources: [everycrsreport]
+columns:
+  - name: report_number
+    title:
+      ja: レポート番号
+      en: Report number
+    description:
+      ja: CRS が付けた番号。配布元が番号を確認できなかったレポートは ZZZ で始まる
+      en: "The number assigned by CRS. Reports whose number could not be confirmed by the distributor start with ZZZ"
+  - name: version_id
+    title:
+      ja: バージョンの ID
+      en: Version ID
+    description:
+      ja: 配布元が付けた ID
+      en: "The ID assigned by the distributor"
+  - name: published_date
+    title:
+      ja: 発行日
+      en: Published date
+  - name: title
+    title:
+      ja: 題名
+      en: Title
+    description:
+      ja: そのバージョンの題名。改訂で変わることがある
+      en: "The title of the version. It may change between versions"
+  - name: summary
+    title:
+      ja: 要約
+      en: Summary
+    description:
+      ja: 配布元が要約を持つバージョンだけに入る。2020 年ごろまでのバージョンに多い
+      en: "Only for versions whose summary the distributor has, mostly up to around 2020"
+  - name: source
+    title:
+      ja: 配布元の入手先
+      en: Where the distributor obtained the version
+  - name: source_url
+    title:
+      ja: 入手先のページの URL
+      en: Page URL where the distributor obtained the version

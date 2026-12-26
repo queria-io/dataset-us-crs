@@ -1,0 +1,129 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: レポート
+  en: Reports
+description:
+  ja: |-
+    米国議会調査局（CRS）のレポートの一覧です。1 行が 1 レポートで、値は最新のバージョンのものです。
+
+    - 1 つのレポートは、番号を変えずに何度も改訂されます。改訂の履歴は reports.versions にあります
+    - PDF の原本は asset_sha256 で開けます。ページごとの本文は reports.pages にあり、report_number で結びます
+    - 1970〜1990 年代のレポートは、大学の図書館などが集めた一部だけです
+  en: |-
+    Reports of the U.S. Congressional Research Service (CRS). Each row is one report, with the values of its latest version.
+
+    - A report is revised many times under the same number. The revision history is in `reports.versions`.
+    - Open the original PDF from `asset_sha256`. The text of each page is in `reports.pages`, joined on `report_number`.
+    - Reports from the 1970s to the 1990s are only those collected by university libraries and others.
+primary_key: [report_number]
+sources: [everycrsreport]
+columns:
+  - name: report_number
+    title:
+      ja: レポート番号
+      en: Report number
+    description:
+      ja: CRS が付けた番号。配布元が番号を確認できなかったレポートは ZZZ で始まる
+      en: "The number assigned by CRS. Reports whose number could not be confirmed by the distributor start with ZZZ"
+  - name: type_id
+    title:
+      ja: 種類
+      en: Type
+    description:
+      ja: IF（In Focus。2 ページの解説）・IN（Insight。短い解説）・LSB（法律の解説）・R や REPORT（長いレポート）など、配布元の記号
+      en: "The code used by the distributor, such as IF (In Focus, two-page briefs), IN (Insight, short briefs), LSB (Legal Sidebar), and R or REPORT (full reports)"
+    dimension: categorical
+  - name: title
+    title:
+      ja: 題名
+      en: Title
+  - name: summary
+    title:
+      ja: 要約
+      en: Summary
+    description:
+      ja: 最新のバージョンの要約。無いものが多く、前のバージョンの要約は reports.versions にある
+      en: "The summary of the latest version. Often missing; summaries of earlier versions are in `reports.versions`"
+  - name: topics
+    title:
+      ja: 分野
+      en: Topics
+    description:
+      ja: 配布元が付けた分野の一覧。無いレポートは空のリスト
+      en: "Topics assigned by the distributor. An empty list when there are none"
+  - name: first_published_date
+    title:
+      ja: 最初の発行日
+      en: First published date
+    description:
+      ja: 配布元が持つ最も古いバージョンの日付。実際の初版より新しいことがある
+      en: "The date of the oldest version the distributor has. The report may have been first published earlier"
+  - name: latest_published_date
+    title:
+      ja: 最新の発行日
+      en: Latest published date
+  - name: version_count
+    title:
+      ja: バージョンの数
+      en: Number of versions
+  - name: is_active
+    title:
+      ja: CRS が掲載中か
+      en: Active
+    description:
+      ja: 配布元の記録で、CRS が今も掲載しているレポートなら true
+      en: "True when CRS still lists the report, according to the distributor"
+  - name: page_url
+    title:
+      ja: レポートのページの URL
+      en: Report page URL
+  - name: source
+    title:
+      ja: 配布元の入手先
+      en: Where the distributor obtained the report
+    description:
+      ja: Congress.gov・CRSReports.Congress.gov・大学の図書館など
+      en: "Such as Congress.gov, CRSReports.Congress.gov, or a university library"
+  - name: source_url
+    title:
+      ja: 入手先のページの URL
+      en: Page URL where the distributor obtained the report
+  - name: file_url
+    title:
+      ja: ファイルの URL
+      en: File URL
+  - name: file_format
+    title:
+      ja: ファイルの形式
+      en: File format
+    description:
+      ja: pdf・html（PDF の無いレポート）。ファイルを取得できなかったレポートでは NULL
+      en: "`pdf`, or `html` for reports without a PDF. NULL when no file could be retrieved"
+    dimension: categorical
+  - name: sha256
+    title:
+      ja: ファイルの sha256
+      en: SHA-256 of the file
+  - name: asset_sha256
+    title:
+      ja: PDF の原本
+      en: Original PDF
+    description:
+      ja: このデータセットに保存した PDF の sha256。PDF の無いレポートでは NULL
+      en: "SHA-256 of the PDF stored in this dataset. NULL for reports without a PDF"
+    asset: true
+  - name: bytes
+    title:
+      ja: バイト数
+      en: Size in bytes
+  - name: page_count
+    title:
+      ja: ページ数
+      en: Page count
+    description:
+      ja: PDF のページ数。PDF の無いレポートでは NULL
+      en: "The number of pages in the PDF. NULL for reports without a PDF"
+  - name: retrieved_at
+    title:
+      ja: 取得日時
+      en: Retrieved at

@@ -1,0 +1,25 @@
+name: "us_crs"
+version: "1.0.0"
+
+profile: "us_crs"
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["shared/macros"]
+
+vars:
+  public_names: true
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  us_crs:
+    +database: us_crs
+    +materialized: table
+    reports:
+      raw:
+        +materialized: ephemeral
+      stg:
+        +materialized: ephemeral
