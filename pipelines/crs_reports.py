@@ -14,13 +14,14 @@ import logging
 import os
 import re
 import time
+import unicodedata
 from collections.abc import Callable, Mapping
 from contextlib import closing
 from itertools import islice
 from pathlib import Path
 from urllib.error import HTTPError
 
-from shared.council_materials import GRACE_MINUTES, Pace, Readers, read_material
+from shared.council_materials import GRACE_MINUTES, Pace, Readers, transcribe
 from shared.fetch import fetch, fetch_file
 from shared.ingest import compact, ingest, write_rows
 
@@ -34,6 +35,8 @@ INTERVAL = 0.5
 BATCH = 100
 # これを超えたら次のレポートに進まず、残りを次の回に回す
 MAX_MINUTES = int(os.environ.get("CRS_MAX_MINUTES", "180"))
+# 本文の読み方を変えたら増やす。取り込み済みのレポートも読み直す
+READING = 2
 BLOCK = re.compile(r"</?(?:p|div|h[1-6]|li|ul|ol|tr|table|section|br|hr)\b[^>]*>", re.IGNORECASE)
 HIDDEN = re.compile(r"<(script|style|head)\b.*?</\1>|<!--.*?-->", re.IGNORECASE | re.DOTALL)
 
@@ -117,15 +120,36 @@ def fetch_file_or_none(url: str, path: Path, access: Callable) -> dict | None:
         return None
 
 
-def read_pdf(url: str, title: str, partial: Path, access: Callable, run: Callable) -> dict:
+def embedded_pages(path: Path) -> list | None:
+    """PDF に入っている文字（pdf_text.Page）。開けない PDF と、パスワードの要る PDF は None。
+
+    shared の embedded_pages は日本語の PDF のための部品で、「President Erdoğan」のような短い太字や斜体を
+    Adobe-Japan1 の CID とみなし、別の文字に置き換える。英語のレポートでは使わない。
+    """
+    import pymupdf
+    from shared.pdf_text import Page
+
+    try:
+        with pymupdf.open(path, filetype="pdf") as document:
+            if document.needs_pass:
+                return None
+            return [
+                Page(number, page.get_label() or None, unicodedata.normalize("NFKC", page.get_text().rstrip("\n")), 0)
+                for number, page in enumerate(document, 1)
+            ]
+    except (pymupdf.FileDataError, pymupdf.EmptyFileError):
+        return None
+
+
+def read_pdf(url: str, partial: Path, access: Callable, run: Callable) -> dict:
     source = fetch_file_or_none(url, partial, access)
-    found = source and read_material(partial, title, USER_AGENT, True, "government", run)
-    if not found:
+    embedded = source and run(embedded_pages, [(partial,)])[0]
+    if not embedded:
         return {}
-    _, page_count, pages = found
+    pages = transcribe(partial, embedded, run)
     ASSETS.mkdir(parents=True, exist_ok=True)
     partial.replace(ASSETS / f"{source['sha256']}.pdf")
-    return {"file_format": "pdf", "asset_sha256": source["sha256"], "page_count": page_count, "pages": pages, "file": source}
+    return {"file_format": "pdf", "asset_sha256": source["sha256"], "page_count": len(pages), "pages": pages, "file": source}
 
 
 def read_html(url: str, partial: Path, access: Callable) -> dict:
@@ -148,7 +172,7 @@ def fetch_report(row: Mapping, out: Path, access: Callable, run: Callable) -> li
     page_url = f"{SITE}reports/{row['number']}.html"
     partial = out / "file.part"
     try:
-        read = (row["latestPDF"] and read_pdf(SITE + row["latestPDF"], described["title"], partial, access, run)) or (
+        read = (row["latestPDF"] and read_pdf(SITE + row["latestPDF"], partial, access, run)) or (
             row["latestHTML"] and read_html(SITE + row["latestHTML"], partial, access)
         )
     finally:
@@ -174,7 +198,8 @@ def fetch_report(row: Mapping, out: Path, access: Callable, run: Callable) -> li
 
 def download_reports() -> None:
     reports = report_list(fetch(SITE + "reports.csv", user_agent=USER_AGENT).decode("utf-8"))
-    units = {number: row["latestPDF"] or row["latestHTML"] for number, row in reports.items()}
+    # 読み方の番号も入れて、前の読み方で取り込んだレポートを読み直す
+    units = {number: f"{row['latestPDF'] or row['latestHTML']}#{READING}" for number, row in reports.items()}
     if not os.environ.get("FDL_WORKING"):
         # PR のビルド確認では ingest が後ろの単位から取る。古いレポートはスキャンで時間がかかるので、新しいものだけを渡す
         units = dict(islice(units.items(), 3))
