@@ -34,3 +34,7 @@ scripts/build.sh   # fdl checkout → python main.py → fdl commit
 ```
 
 `pipelines/crs_reports.py` が、一覧（`reports.csv`）のファイルの場所を前回と比べ、変わったレポートだけを取り直します。1 回の取得は 180 分までで、残りは次の回に続けます。時間は環境変数 `CRS_MAX_MINUTES` で変えられます。
+
+## ライセンス
+
+このリポジトリのコードのライセンスは [MIT](LICENSE.md) です。データには適用されません。データの利用条件は、出典の説明を確認してください。
