@@ -13,17 +13,30 @@ description:
 
     Source: Congressional Research Service. The files are retrieved from EveryCRSReport.com, and Queria extracted the text of each page. CRS reports, as works of the United States Government, are not subject to copyright protection in the United States. Images or material from third parties in a report may require permission from the copyright holder.
 topics:
-  - 米国
-  - 米国議会
-  - 議会調査局
-  - CRS
-  - 政策
-  - 外交
-  - 安全保障
-  - 産業政策
-  - 財政
-  - 法律
-  - レポート
+  ja:
+    - 米国
+    - 米国議会
+    - 議会調査局
+    - CRS
+    - 政策
+    - 外交
+    - 安全保障
+    - 産業政策
+    - 財政
+    - 法律
+    - レポート
+  en:
+    - United States
+    - U.S. Congress
+    - Congressional Research Service
+    - CRS
+    - policy
+    - foreign affairs
+    - national security
+    - industrial policy
+    - public finance
+    - law
+    - reports
 language: en
 
 # 標準の利用許諾は無い。米国法典 2 編 166a 条が、レポートに著作権の保護が無いことの表示を求めている
