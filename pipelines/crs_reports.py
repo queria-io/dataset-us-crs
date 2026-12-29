@@ -14,14 +14,15 @@ import logging
 import os
 import re
 import time
-import unicodedata
 from collections.abc import Callable, Mapping
 from contextlib import closing
+from functools import partial as bind
 from itertools import islice
 from pathlib import Path
 from urllib.error import HTTPError
 
-from shared.council_materials import GRACE_MINUTES, Pace, Readers, transcribe
+from japanese_pdf_text import Readers, read_pages, transcribe
+from shared.council_materials import GRACE_MINUTES, Pace
 from shared.fetch import fetch, fetch_file
 from shared.ingest import compact, ingest, write_rows
 
@@ -120,30 +121,13 @@ def fetch_file_or_none(url: str, path: Path, access: Callable) -> dict | None:
         return None
 
 
-def embedded_pages(path: Path) -> list | None:
-    """PDF に入っている文字（pdf_text.Page）。開けない PDF と、パスワードの要る PDF は None。
-
-    shared の embedded_pages は日本語の PDF のための部品で、「President Erdoğan」のような短い太字や斜体を
-    Adobe-Japan1 の CID とみなし、別の文字に置き換える。英語のレポートでは使わない。
-    """
-    import pymupdf
-    from shared.pdf_text import Page
-
-    try:
-        with pymupdf.open(path, filetype="pdf") as document:
-            if document.needs_pass:
-                return None
-            return [
-                Page(number, page.get_label() or None, unicodedata.normalize("NFKC", page.get_text().rstrip("\n")), 0)
-                for number, page in enumerate(document, 1)
-            ]
-    except (pymupdf.FileDataError, pymupdf.EmptyFileError):
-        return None
+# 文字化けの直しは日本語の PDF のためのもので、「President Erdoğan」のような文字を別の文字に置き換えるので使わない
+english_pages = bind(read_pages, repair_cids=False)
 
 
 def read_pdf(url: str, partial: Path, access: Callable, run: Callable) -> dict:
     source = fetch_file_or_none(url, partial, access)
-    embedded = source and run(embedded_pages, [(partial,)])[0]
+    embedded = source and run(english_pages, [(partial,)])[0]
     if not embedded:
         return {}
     pages = transcribe(partial, embedded, run)
