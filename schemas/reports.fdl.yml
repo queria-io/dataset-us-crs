@@ -1,0 +1,8 @@
+$schema: https://fdl.queria.io/schemas/schema/v1.json
+schema: reports
+title:
+  ja: CRS のレポート
+  en: CRS reports
+description:
+  ja: レポートの一覧、改訂の履歴、ページごとの本文
+  en: The list of reports, their revision history, and the text of each page
