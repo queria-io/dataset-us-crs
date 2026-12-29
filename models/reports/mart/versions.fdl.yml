@@ -1,4 +1,5 @@
-$schema: https://tabledoc.queria.io/schemas/table/v1.json
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: reports.versions
 title:
   ja: レポートの改訂の履歴
   en: Revision history of reports
