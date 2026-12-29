@@ -60,18 +60,14 @@ def test_report_without_pdf_is_read_from_html(tmp_path: Path, monkeypatch):
     assert [(page["page"], page["text"], page["transcription"]) for page in row["pages"]] == [(1, "Text of the report", "html")]
 
 
-def test_embedded_pages_keeps_letters_outside_latin1(monkeypatch):
-    import contextlib
-    from types import SimpleNamespace
-
+def test_letters_outside_latin1_are_kept(tmp_path):
     import pymupdf
 
-    from pipelines import crs_reports
+    from pipelines.crs_reports import english_pages
 
-    class Document(list):
-        needs_pass = False
-
-    page = SimpleNamespace(get_label=lambda: "", get_text=lambda: "President Erdoğan\nα = 0.05\n")
-    monkeypatch.setattr(pymupdf, "open", lambda *_, **__: contextlib.nullcontext(Document([page])))
-    (read,) = crs_reports.embedded_pages(Path("report.pdf"))
-    assert (read.page, read.label, read.text) == (1, None, "President Erdoğan\nα = 0.05")
+    path = tmp_path / "report.pdf"
+    with pymupdf.open() as document:
+        document.new_page().insert_htmlbox((72, 72, 400, 200), "<b>Erdoğan</b>")
+        document.save(path)
+    (read,) = english_pages(path)
+    assert (read.page, read.label, read.text, read.cid_repaired_chars) == (1, None, "Erdoğan", 0)
